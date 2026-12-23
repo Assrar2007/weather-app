@@ -1,0 +1,13 @@
+{
+  "name": "Weather Forecasts",
+  "short_name": "Weather",
+  "description": "Current conditions, hourly and 10-day forecasts, air quality and US weather alerts.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141530",
+  "theme_color": "#1d2440",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
