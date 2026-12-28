@@ -125,14 +125,19 @@ describe('precipitation outlook', () => {
 
   it('finds when rain is likely to start', () => {
     const hours = Array.from({ length: 24 }, (_, i) => hour(i, i >= 3 ? { precipitationProbability: 80, weatherCode: 61 } : {}));
-    expect(precipitationOutlook(makeForecast({}, hours), ctx, T0)).toBe('Rain likely around 13 (80% chance).');
+    expect(precipitationOutlook(makeForecast({}, hours), ctx, T0)).toBe('Rain likely around 13:00 (80% chance).');
+  });
+
+  it('says "possible" when an amount is forecast but the chance is low', () => {
+    const hours = Array.from({ length: 24 }, (_, i) => hour(i, i === 5 ? { precipitationProbability: 29, precipitation: 0.3, weatherCode: 61 } : {}));
+    expect(precipitationOutlook(makeForecast({}, hours), ctx, T0)).toBe('Rain possible around 15:00 (29% chance).');
   });
 
   it('says when ongoing snow should ease', () => {
     const f = makeForecast();
     f.current = { ...f.current, weatherCode: 73, precipitation: 0.6 };
     f.hourly = Array.from({ length: 24 }, (_, i) => hour(i, i < 4 ? { precipitationProbability: 90, precipitation: 1, weatherCode: 73 } : {}));
-    expect(precipitationOutlook(f, ctx, T0)).toBe('Snow should ease around 14.');
+    expect(precipitationOutlook(f, ctx, T0)).toBe('Snow should ease around 14:00.');
   });
 
   it('starts from the hour containing now', () => {

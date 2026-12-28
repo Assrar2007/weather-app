@@ -235,6 +235,28 @@ function selectPlace(p: Place, { push = true, force = false } = {}) {
   if (changed) el.main.focus({ preventScroll: true });
 }
 
+/** Back to the start screen (search, location, recent & popular places). */
+function goHome({ push = true } = {}) {
+  loader.cancel();
+  place = null;
+  result = null;
+  lastError = null;
+  loading = false;
+  const url = new URL(location.href);
+  url.search = '';
+  if (url.href !== location.href) history[push ? 'pushState' : 'replaceState']({ home: true }, '', url);
+  document.title = 'Weather Forecasts';
+  document.body.dataset.theme = 'default';
+  el.themeMeta?.setAttribute('content', '#1d2440');
+  renderWelcomeRecent();
+  showView('welcome');
+  updateFreshness();
+  updateBanner();
+  renderPlacesBar();
+  el.main.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
+
 function refresh(force = false) {
   if (!place) return;
   lastAttempt = Date.now();
@@ -380,6 +402,27 @@ createSearch({
   language: () => navigator.language.split('-')[0] ?? 'en',
 });
 
+/** Recently viewed places on the start screen, so going "home" never strands you. */
+function renderWelcomeRecent() {
+  const box = byId('welcome-recent');
+  const recent = places.recent.slice(0, 4);
+  box.hidden = recent.length === 0;
+  box.replaceChildren(
+    ...(recent.length
+      ? [
+          h('h2', { class: 'welcome-label' }, 'Recent'),
+          h(
+            'div',
+            { class: 'suggest' },
+            recent.map((p) =>
+              h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => selectPlace(p) }, p.name),
+            ),
+          ),
+        ]
+      : []),
+  );
+}
+
 // Popular cities on the welcome screen (no requests until clicked).
 const SUGGESTED: Array<[string, string, number, number]> = [
   ['London', 'England, United Kingdom', 51.5085, -0.1257],
@@ -398,6 +441,12 @@ byId('welcome-suggest').replaceChildren(
 window.addEventListener('popstate', () => {
   const p = placeFromUrl();
   if (p) selectPlace(p, { push: false });
+  else goHome({ push: false });
+});
+byId<HTMLAnchorElement>('brand').addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
+  e.preventDefault();
+  goHome();
 });
 window.addEventListener('online', () => {
   updateBanner();
@@ -420,12 +469,21 @@ setInterval(() => {
 }, 60_000);
 
 // ---------------------------------------------------------------- start
-const initial = placeFromUrl() ?? places.last();
+const fromUrl = placeFromUrl();
+const initial = fromUrl ?? places.last();
 if (initial) {
   // Prefer the richer stored record (e.g. country code for alerts) when it matches.
   const known = [...places.saved, ...places.recent].find((p) => p.id === initial.id);
-  selectPlace(known ? { ...known, ...(placeFromUrl() ? { name: initial.name, detail: initial.detail || known.detail } : {}) } : initial, { push: false });
+  const start = known ? { ...known, ...(fromUrl ? { name: initial.name, detail: initial.detail || known.detail } : {}) } : initial;
+  if (fromUrl) {
+    selectPlace(start, { push: false });
+  } else {
+    // Returning visitor on the bare URL: keep that entry as "home" so Back returns to it.
+    history.replaceState({ home: true }, '', location.href);
+    selectPlace(start, { push: true });
+  }
 } else {
+  renderWelcomeRecent();
   showView('welcome');
   updateBanner();
 }

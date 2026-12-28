@@ -1,6 +1,6 @@
 import type { Forecast, HourlyPoint } from '../types';
 import type { TimeCtx } from './time';
-import { formatHour } from './time';
+import { formatTime } from './time';
 import { isPrecipCode, isSnowCode } from './weatherCodes';
 
 const LIKELY = 50;
@@ -28,13 +28,16 @@ export function precipitationOutlook(forecast: Forecast, ctx: TimeCtx, now = for
     const dryIdx = hours.findIndex((h, i) => i > 0 && !wet(h));
     const what = isSnowCode(c.weatherCode) ? 'Snow' : 'Rain';
     if (dryIdx < 0) return `${what} continuing for the next ${WINDOW} hours.`;
-    return `${what} should ease around ${formatHour(hours[dryIdx]!.time, ctx)}.`;
+    return `${what} should ease around ${formatTime(hours[dryIdx]!.time, ctx)}.`;
   }
 
   const wetIdx = hours.findIndex(wet);
   if (wetIdx < 0) return `No precipitation expected in the next ${WINDOW} hours.`;
   const h = hours[wetIdx]!;
-  const chance = h.precipitationProbability != null ? ` (${h.precipitationProbability}% chance)` : '';
-  if (wetIdx === 0) return `${kind(h)} likely within the hour${chance}.`;
-  return `${kind(h)} likely around ${formatHour(h.time, ctx)}${chance}.`;
+  const p = h.precipitationProbability;
+  const chance = p != null ? ` (${p}% chance)` : '';
+  // A model can forecast a measurable amount with a low probability; don't oversell it.
+  const word = p != null && p < LIKELY ? 'possible' : 'likely';
+  if (wetIdx === 0) return `${kind(h)} ${word} within the hour${chance}.`;
+  return `${kind(h)} ${word} around ${formatTime(h.time, ctx)}${chance}.`;
 }
