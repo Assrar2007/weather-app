@@ -408,3 +408,6 @@ main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px 16p
 }
 .hero-sub span { white-space: nowrap; }
 main:focus-visible { outline: none; }
+.welcome-group { display: grid; gap: 8px; justify-items: center; width: 100%; }
+.welcome-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); }
+.welcome-group .suggest { margin-top: 0; }

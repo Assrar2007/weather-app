@@ -17,7 +17,7 @@
     <div class="sky" aria-hidden="true"><div class="sky-fx"></div></div>
 
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Weather Forecasts home">
+      <a class="brand" id="brand" href="./" aria-label="Weather Forecasts home">
         <img src="/icon.svg" alt="" width="28" height="28" />
         <span>Weather</span>
       </a>
@@ -49,7 +49,11 @@
         <p>Search for any city above, or use your location for the local forecast.</p>
         <button id="welcome-locate" class="btn btn-primary" type="button">Use my location</button>
         <p class="welcome-hint">Your location is only used to fetch the forecast and is never stored on a server.</p>
-        <div id="welcome-suggest" class="suggest" aria-label="Popular cities"></div>
+        <div id="welcome-recent" class="welcome-group" hidden></div>
+        <div class="welcome-group">
+          <h2 class="welcome-label">Popular</h2>
+          <div id="welcome-suggest" class="suggest"></div>
+        </div>
       </section>
 
       <section id="loading" class="skeleton" aria-label="Loading forecast" hidden>
